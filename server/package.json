@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:reset": "node --env-file-if-exists=.env db/reset.ts"
   },
   "dependencies": {
     "express": "^5.1.0"
