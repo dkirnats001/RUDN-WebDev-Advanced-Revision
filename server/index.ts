@@ -16,8 +16,8 @@ app.get("/cards", (_req, res) => {
 
 app.post("/cards", (req, res) => {
   const title = req.body?.title;
-  if (typeof title !== "string") {
-    res.status(400).json({ message: "Название должно быть строкой" });
+  if (typeof title !== "string" || title.trim().length === 0) {
+    res.status(400).json({ message: "Введите непустое название карточки" });
     return;
   }
 
