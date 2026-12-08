@@ -5,6 +5,7 @@ import styles from "./NewCardForm.module.css";
 
 export function NewCardForm() {
   const [title, setTitle] = useState("");
+  const hasTitle = title.trim().length > 0;
   const queryClient = useQueryClient();
   const { mutate, isPending, isError } = useMutation({
     mutationFn: createCard,
@@ -19,7 +20,7 @@ export function NewCardForm() {
       className={styles.form}
       onSubmit={(event) => {
         event.preventDefault();
-        if (!isPending) mutate(title);
+        if (hasTitle && !isPending) mutate(title);
       }}
     >
       <input
@@ -30,7 +31,7 @@ export function NewCardForm() {
         disabled={isPending}
         onChange={(event) => setTitle(event.target.value)}
       />
-      <button className={styles.button} type="submit" disabled={isPending}>
+      <button className={styles.button} type="submit" disabled={!hasTitle || isPending}>
         Добавить
       </button>
       {isError && <p role="alert">Не удалось создать карточку</p>}
