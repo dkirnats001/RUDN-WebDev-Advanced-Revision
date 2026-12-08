@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import express from "express";
 
 const cards = [
@@ -7,9 +8,22 @@ const cards = [
 ];
 
 const app = express();
+app.use(express.json());
 
 app.get("/cards", (_req, res) => {
   res.json(cards);
+});
+
+app.post("/cards", (req, res) => {
+  const title = req.body?.title;
+  if (typeof title !== "string") {
+    res.status(400).json({ message: "Название должно быть строкой" });
+    return;
+  }
+
+  const card = { id: randomUUID(), title, isDone: false, isUrgent: false };
+  cards.push(card);
+  res.status(201).json(card);
 });
 
 app.listen(3001, () => {
