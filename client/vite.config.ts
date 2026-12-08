@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Запросы к /api/* уходят на мок-сервер (npm run server)
+    // Запросы к /api/* уходят на сервер Express
     proxy: {
       "/api": {
         target: "http://localhost:3001",
