@@ -9,8 +9,18 @@ export async function create(req: Request, res: Response): Promise<void> {
   res.status(201).json(await createCard(req.body.title));
 }
 
+function parseCardId(value: string): number | undefined {
+  const id = Number(value);
+  return /^[1-9]\d*$/.test(value) && id <= 2_147_483_647 ? id : undefined;
+}
+
 export async function remove(req: Request<{ id: string }>, res: Response): Promise<void> {
-  if (!(await deleteCard(req.params.id))) {
+  const id = parseCardId(req.params.id);
+  if (id === undefined) {
+    res.status(400).json({ message: "Некорректный идентификатор карточки" });
+    return;
+  }
+  if (!(await deleteCard(id))) {
     res.status(404).json({ message: "Карточка не найдена" });
     return;
   }
@@ -18,7 +28,12 @@ export async function remove(req: Request<{ id: string }>, res: Response): Promi
 }
 
 export async function updateCompletion(req: Request<{ id: string }>, res: Response): Promise<void> {
-  const card = await setCardDone(req.params.id, req.body.isDone);
+  const id = parseCardId(req.params.id);
+  if (id === undefined) {
+    res.status(400).json({ message: "Некорректный идентификатор карточки" });
+    return;
+  }
+  const card = await setCardDone(id, req.body.isDone);
   if (!card) {
     res.status(404).json({ message: "Карточка не найдена" });
     return;

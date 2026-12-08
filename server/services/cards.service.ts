@@ -1,34 +1,12 @@
-import { randomUUID } from "node:crypto";
-import type { Card } from "../types/card.ts";
+import * as cardsRepository from "../repositories/cards.repository.ts";
 
-const cards: Card[] = [
-  { id: "1", title: "Спроектировать структуру доски", isDone: true, isUrgent: false },
-  { id: "2", title: "Подключить доску к серверу", isDone: false, isUrgent: true },
-  { id: "3", title: "Добавить фильтр выполненных карточек", isDone: false, isUrgent: false },
-];
+// Временно, до темы 6: все карточки принадлежат пользователю из seed.sql.
+const CURRENT_USER_ID = 1;
 
-export async function listCards(): Promise<Card[]> {
-  return cards;
-}
+export const listCards = cardsRepository.listCards;
+export const deleteCard = cardsRepository.deleteCard;
+export const setCardDone = cardsRepository.setCardDone;
 
-export async function createCard(title: string): Promise<Card> {
-  const card = { id: randomUUID(), title, isDone: false, isUrgent: false };
-  cards.push(card);
-  return card;
-}
-
-export async function deleteCard(id: string): Promise<boolean> {
-  const index = cards.findIndex((card) => card.id === id);
-  if (index < 0) return false;
-
-  cards.splice(index, 1);
-  return true;
-}
-
-export async function setCardDone(id: string, isDone: boolean): Promise<Card | undefined> {
-  const card = cards.find((item) => item.id === id);
-  if (!card) return undefined;
-
-  card.isDone = isDone;
-  return card;
+export async function createCard(title: string) {
+  return cardsRepository.insertCard(title, CURRENT_USER_ID);
 }
