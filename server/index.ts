@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
 
 const cards = [
   { id: "1", title: "Спроектировать структуру доски", isDone: true, isUrgent: false },
@@ -25,6 +25,38 @@ app.post("/cards", (req, res) => {
   cards.push(card);
   res.status(201).json(card);
 });
+
+app.delete("/cards/:id", (req, res) => {
+  const index = cards.findIndex((card) => card.id === req.params.id);
+  if (index === -1) {
+    res.status(404).json({ message: "Карточка не найдена" });
+    return;
+  }
+
+  cards.splice(index, 1);
+  res.status(204).end();
+});
+
+app.use((_req, res) => {
+  res.status(404).json({ message: "Маршрут не найден" });
+});
+
+const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
+  if (error instanceof SyntaxError && "type" in error && error.type === "entity.parse.failed") {
+    res.status(400).json({ message: "Некорректный JSON" });
+    return;
+  }
+
+  console.error(error);
+  res.status(500).json({ message: "Ошибка сервера" });
+};
+
+app.use(handleError);
 
 app.listen(3001, () => {
   console.log("Сервер запущен на http://localhost:3001");
