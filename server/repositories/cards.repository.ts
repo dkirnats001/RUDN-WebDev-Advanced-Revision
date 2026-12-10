@@ -17,9 +17,12 @@ function toCard(row: CardRow): Card {
   };
 }
 
-export async function listCards(): Promise<Card[]> {
+export async function listCards(hideDone = false): Promise<Card[]> {
   const result = await pool.query<CardRow>(
-    "SELECT id, title, is_done, is_urgent FROM cards ORDER BY id",
+    hideDone
+      ? "SELECT id, title, is_done, is_urgent FROM cards WHERE is_done = $1 ORDER BY id"
+      : "SELECT id, title, is_done, is_urgent FROM cards ORDER BY id",
+    hideDone ? [false] : [],
   );
   return result.rows.map(toCard);
 }
