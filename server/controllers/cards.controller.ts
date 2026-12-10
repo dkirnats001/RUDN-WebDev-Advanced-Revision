@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { createCard, deleteCard, listCards, setCardDone } from "../services/cards.service.ts";
+import { createCard, deleteCard, getCard, listCards, setCardDone } from "../services/cards.service.ts";
 
 export async function list(req: Request, res: Response): Promise<void> {
   const hideDone = req.query.hideDone;
@@ -17,6 +17,20 @@ export async function create(req: Request, res: Response): Promise<void> {
 function parseCardId(value: string): number | undefined {
   const id = Number(value);
   return /^[1-9]\d*$/.test(value) && id <= 2_147_483_647 ? id : undefined;
+}
+
+export async function readCard(req: Request<{ id: string }>, res: Response): Promise<void> {
+  const id = parseCardId(req.params.id);
+  if (id === undefined) {
+    res.status(400).json({ message: "Некорректный идентификатор карточки" });
+    return;
+  }
+  const card = await getCard(id);
+  if (!card) {
+    res.status(404).json({ message: "Карточка не найдена" });
+    return;
+  }
+  res.json(card);
 }
 
 export async function remove(req: Request<{ id: string }>, res: Response): Promise<void> {
