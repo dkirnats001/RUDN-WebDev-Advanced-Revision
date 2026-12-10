@@ -26,6 +26,17 @@ app.post("/cards", (req, res) => {
   res.status(201).json(card);
 });
 
+app.delete("/cards/:id", (req, res) => {
+  const index = cards.findIndex((card) => card.id === req.params.id);
+  if (index === -1) {
+    res.status(404).json({ message: "Карточка не найдена" });
+    return;
+  }
+
+  cards.splice(index, 1);
+  res.status(204).end();
+});
+
 app.listen(3001, () => {
   console.log("Сервер запущен на http://localhost:3001");
 });
