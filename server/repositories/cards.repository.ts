@@ -27,6 +27,14 @@ export async function listCards(hideDone = false): Promise<Card[]> {
   return result.rows.map(toCard);
 }
 
+export async function getCard(id: number): Promise<Card | undefined> {
+  const { rows } = await pool.query<CardRow>(
+    "SELECT id, title, is_done, is_urgent FROM cards WHERE id = $1",
+    [id],
+  );
+  return rows.length > 0 ? toCard(rows[0]) : undefined;
+}
+
 export async function insertCard(title: string, ownerId: number): Promise<Card> {
   const result = await pool.query<CardRow>(
     "INSERT INTO cards (title, owner_id) VALUES ($1, $2) RETURNING id, title, is_done, is_urgent",

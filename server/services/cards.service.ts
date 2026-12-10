@@ -4,6 +4,7 @@ import * as cardsRepository from "../repositories/cards.repository.ts";
 const CURRENT_USER_ID = 1;
 
 export const listCards = cardsRepository.listCards;
+export const getCard = cardsRepository.getCard;
 export const deleteCard = cardsRepository.deleteCard;
 export const setCardDone = cardsRepository.setCardDone;
 
